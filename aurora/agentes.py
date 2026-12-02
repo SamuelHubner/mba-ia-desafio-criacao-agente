@@ -102,9 +102,11 @@ regulamento = LlmAgent(
     instruction=(
         "Você responde dúvidas sobre o regulamento interno do Residencial Aurora. "
         "Você não conhece o regulamento de cor: chame consultar_regulamento uma vez, "
-        "com a dúvida e o assunto principal, e responda só com o que a tool devolver, "
-        "citando o artigo. Se ela não achar, tente uma vez com outras palavras do "
-        "mesmo assunto; se ainda não achar, diga que o regulamento não trata disso. "
+        "com a dúvida e o nome do assunto de que ela trata (por exemplo, furadeira é "
+        "assunto de obras; entregas, de portaria), e responda só com o que a tool "
+        "devolver, citando o artigo. Se o trecho não responder ou ela não achar, tente "
+        "uma vez citando outro assunto; se ainda não achar, diga que o regulamento não "
+        "trata disso. Não responda com trecho de assunto diferente do perguntado. "
         "Responda em português, de forma curta. Se o pedido for de outro assunto "
         "(reservas, visitantes), transfira para o agente responsável."
     ),

@@ -99,7 +99,7 @@ Os números de linha valem para a versão deste commit; o nome da função é a 
   [aurora/tools.py:77](aurora/tools.py#L77) `_reserva_pede_confirmacao` devolve `True` quando
   `dados.taxa(id_area) > 0`; [aurora/tools.py:152](aurora/tools.py#L152)
   `_visitante_pede_confirmacao` devolve `True` para toda autorização. As duas são ligadas às tools
-  em [aurora/tools.py:196](aurora/tools.py#L196):
+  em [aurora/tools.py:202](aurora/tools.py#L202):
   `FunctionTool(reservar_area, require_confirmation=_reserva_pede_confirmacao)`. O ADK chama essa
   função antes de executar a tool e, se ela pedir, pausa a execução e grava um evento
   `adk_request_confirmation`. O modelo não participa da decisão.
@@ -161,14 +161,20 @@ e `cancelar_reserva` é uma tool comum.
 ### 4. O regulamento é consultado, não carregado
 
 - **O principal não tem o regulamento.** Veja a instrução de `principal` em
-  [aurora/agentes.py:114](aurora/agentes.py#L114): só os nomes dos especialistas. Nenhum agente
+  [aurora/agentes.py:116](aurora/agentes.py#L116): só os nomes dos especialistas. Nenhum agente
   tem o texto nas instruções; o especialista `regulamento` só tem a tool.
-- **A tool devolve um trecho de um único capítulo.** [aurora/regulamento.py:61](aurora/regulamento.py#L61)
-  `buscar` divide `dados/regulamento.md` nos 14 capítulos, escolhe **um** (o de maior nota para a
-  pergunta, com peso maior para o título) e devolve no máximo `MAX_ARTIGOS = 3` artigos dele,
-  limitados a `MAX_CARACTERES = 2500`. É busca lexical em código, sem modelo.
+- **A tool devolve um trecho de um único capítulo.** [aurora/regulamento.py:115](aurora/regulamento.py#L115)
+  `buscar` divide `dados/regulamento.md` nos 14 capítulos, escolhe **um** e devolve no máximo
+  `MAX_ARTIGOS = 3` artigos dele, limitados a `MAX_CARACTERES = 2500`. É busca lexical em código,
+  sem modelo.
+- **Só concorre o capítulo cujo assunto foi citado.** [aurora/regulamento.py:123](aurora/regulamento.py#L123):
+  o capítulo só é candidato se a pergunta tiver uma palavra do título dele ou do vocabulário em
+  `ASSUNTOS` ([aurora/regulamento.py:35](aurora/regulamento.py#L35)). Palavras soltas do corpo
+  ("domingo", "hora", "limite") não escolhem capítulo: sem assunto reconhecido, a tool devolve
+  `nao_encontrado` em vez de um palpite, e o especialista refaz a consulta citando o assunto.
 - Como só o retorno da tool entra nos eventos, a sessão nunca recebe capítulos de outro assunto.
-  A pergunta da piscina aos domingos traz o Art. 22 (fecha às 20h).
+  A pergunta da piscina aos domingos traz o Art. 22 (fecha às 20h); "posso usar a furadeira no
+  domingo?" traz o Art. 70 de Obras e reformas, não o capítulo da piscina.
 
 ### 5. Dois moradores, uma reserva
 
@@ -204,8 +210,7 @@ cp .env.example .env
 | Variável | Para quê |
 | --- | --- |
 | `GOOGLE_API_KEY` | Chave do Google AI Studio |
-| `GOOGLE_GENAI_USE_VERTEXAI` | `FALSE`: usa a API do AI Studio, não o Vertex AI |
-| `GEMINI_MODEL` | Modelo dos agentes (padrão `gemini-2.5-flash`) |
+| `GEMINI_MODEL` | Opcional. Modelo dos agentes; vazio usa `gemini-2.5-flash` |
 
 ### Instalar
 

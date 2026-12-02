@@ -21,4 +21,5 @@ NOME_APP = "aurora"
 # A API não tem autenticação: o morador é identificado pelo apartamento no state.
 USUARIO = "morador"
 
-MODELO = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+# `or`: no .env.example a variável vem vazia, e vazio também significa o padrão.
+MODELO = os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"

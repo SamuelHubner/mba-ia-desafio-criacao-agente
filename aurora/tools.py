@@ -181,15 +181,21 @@ def autorizar_visitante(nome: str, data: str, tool_context: ToolContext) -> dict
 def consultar_regulamento(pergunta: str) -> dict:
     """Busca no regulamento interno o trecho que trata de um assunto.
 
-    Devolve só os artigos do capítulo mais relevante, nunca o regulamento todo.
+    Devolve só os artigos do capítulo que trata do assunto, nunca o regulamento todo.
+    Se a pergunta não citar um assunto reconhecível, não devolve nada.
 
     Args:
-        pergunta: a dúvida do morador com o assunto principal, por exemplo
-            "horário de funcionamento da piscina aos domingos".
+        pergunta: a dúvida do morador citando o assunto, por exemplo
+            "horário de funcionamento da piscina aos domingos" ou
+            "obras: uso de furadeira no domingo".
     """
     achado = regulamento.buscar(pergunta)
     if achado is None:
-        return {"status": "nao_encontrado", "motivo": "O regulamento não trata desse assunto."}
+        return {
+            "status": "nao_encontrado",
+            "motivo": "Nenhum assunto do regulamento foi reconhecido na pergunta. "
+            "Refaça citando o assunto: " + regulamento.NOMES_ASSUNTOS + ".",
+        }
     return {"status": "ok", **achado}
 
 
