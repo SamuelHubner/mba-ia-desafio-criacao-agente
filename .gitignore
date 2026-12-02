@@ -1,3 +1,8 @@
 .env
 .venv/
 __pycache__/
+# estado mutavel (bancos SQLite)
+var/
+# arquivos de desenvolvimento, fora da entrega
+CLAUDE.md
+scripts/poc_confirmacao.sh
